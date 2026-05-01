@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
-import { attendanceService } from '@/api/services/attendance.service';
-import { Session } from '@/types';
-import { X, Loader2, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { useQuery } from "@tanstack/react-query";
+import { attendanceService } from "@/api/services/attendance.service";
+import { Session } from "@/types";
+import { X, Loader2, CheckCircle, XCircle, Clock } from "lucide-react";
 
 interface SessionAttendanceModalProps {
   bootcampId: string;
@@ -9,19 +9,27 @@ interface SessionAttendanceModalProps {
   onClose: () => void;
 }
 
-export const SessionAttendanceModal = ({ session, onClose }: SessionAttendanceModalProps) => {
+export const SessionAttendanceModal = ({
+  session,
+  onClose,
+}: SessionAttendanceModalProps) => {
   const { data, isLoading, error } = useQuery({
-    queryKey: ['session-attendance', session._id],
+    queryKey: ["session-attendance", session._id],
     queryFn: () => attendanceService.getSessionAttendance(session._id),
   });
 
+  // Drop any rows whose populated student has been deleted (populate -> null)
+  const records = (data?.attendance || []).filter(
+    (a: any) => a && a.student != null,
+  );
+
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'Present':
+      case "Present":
         return <CheckCircle className="w-5 h-5 text-green-600" />;
-      case 'Absent':
+      case "Absent":
         return <XCircle className="w-5 h-5 text-red-600" />;
-      case 'Excused':
+      case "Excused":
         return <Clock className="w-5 h-5 text-yellow-600" />;
       default:
         return null;
@@ -29,13 +37,13 @@ export const SessionAttendanceModal = ({ session, onClose }: SessionAttendanceMo
   };
 
   const getStatusBadge = (status: string) => {
-    const baseClasses = 'px-2.5 py-1 rounded-full text-xs font-bold uppercase';
+    const baseClasses = "px-2.5 py-1 rounded-full text-xs font-bold uppercase";
     switch (status) {
-      case 'Present':
+      case "Present":
         return `${baseClasses} bg-green-100 text-green-700`;
-      case 'Absent':
+      case "Absent":
         return `${baseClasses} bg-red-100 text-red-700`;
-      case 'Excused':
+      case "Excused":
         return `${baseClasses} bg-yellow-100 text-yellow-700`;
       default:
         return `${baseClasses} bg-gray-100 text-gray-700`;
@@ -47,8 +55,12 @@ export const SessionAttendanceModal = ({ session, onClose }: SessionAttendanceMo
       <div className="bg-white dark:bg-gray-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
           <div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Session Attendance</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{session.title}</p>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              Session Attendance
+            </h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              {session.title}
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -69,48 +81,52 @@ export const SessionAttendanceModal = ({ session, onClose }: SessionAttendanceMo
                 Failed to load attendance. Please try again.
               </p>
             </div>
-          ) : data?.attendance ? (
+          ) : records.length > 0 ? (
             <div className="space-y-6">
-              {/* Statistics */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
                   <div className="flex items-center gap-2 mb-2">
                     <CheckCircle className="w-5 h-5 text-green-600" />
-                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Present</h3>
+                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                      Present
+                    </h3>
                   </div>
                   <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {data.attendance.filter((a: any) => a.status === 'Present').length}
+                    {records.filter((a: any) => a.status === "Present").length}
                   </p>
                 </div>
 
                 <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border border-red-200 dark:border-red-800">
                   <div className="flex items-center gap-2 mb-2">
                     <XCircle className="w-5 h-5 text-red-600" />
-                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Absent</h3>
+                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                      Absent
+                    </h3>
                   </div>
                   <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {data.attendance.filter((a: any) => a.status === 'Absent').length}
+                    {records.filter((a: any) => a.status === "Absent").length}
                   </p>
                 </div>
 
                 <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-4 border border-yellow-200 dark:border-yellow-800">
                   <div className="flex items-center gap-2 mb-2">
                     <Clock className="w-5 h-5 text-yellow-600" />
-                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Excused</h3>
+                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                      Excused
+                    </h3>
                   </div>
                   <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {data.attendance.filter((a: any) => a.status === 'Excused').length}
+                    {records.filter((a: any) => a.status === "Excused").length}
                   </p>
                 </div>
               </div>
 
-              {/* Attendance List */}
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                  Student Attendance ({data.attendance.length})
+                  Student Attendance ({records.length})
                 </h3>
                 <div className="space-y-2">
-                  {data.attendance.map((record: any) => (
+                  {records.map((record: any) => (
                     <div
                       key={record._id}
                       className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex items-center justify-between"
@@ -118,8 +134,8 @@ export const SessionAttendanceModal = ({ session, onClose }: SessionAttendanceMo
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
                           <span className="text-white font-bold text-sm">
-                            {record.student.firstName.charAt(0)}
-                            {record.student.lastName.charAt(0)}
+                            {record.student.firstName?.charAt(0) || "?"}
+                            {record.student.lastName?.charAt(0) || ""}
                           </span>
                         </div>
                         <div>
@@ -131,10 +147,11 @@ export const SessionAttendanceModal = ({ session, onClose }: SessionAttendanceMo
                           </p>
                           {record.markedAt && (
                             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                              Marked at: {new Date(record.markedAt).toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
+                              Marked at:{" "}
+                              {new Date(record.markedAt).toLocaleTimeString(
+                                [],
+                                { hour: "2-digit", minute: "2-digit" },
+                              )}
                             </p>
                           )}
                         </div>
@@ -152,7 +169,9 @@ export const SessionAttendanceModal = ({ session, onClose }: SessionAttendanceMo
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-gray-600 dark:text-gray-400">No attendance data available</p>
+              <p className="text-gray-600 dark:text-gray-400">
+                No attendance data available
+              </p>
             </div>
           )}
         </div>
