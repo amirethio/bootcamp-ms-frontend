@@ -1,42 +1,61 @@
-import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { attendanceService, AttendanceSheet } from '@/api/services/attendance.service';
-import { Check, X, Clock, AlertCircle, Loader2 } from 'lucide-react';
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  attendanceService,
+  AttendanceSheet,
+} from "@/api/services/attendance.service";
+import { Check, X, AlertCircle, Loader2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 interface AttendanceComponentProps {
   sessionId: string;
   canManage: boolean;
 }
 
-export const AttendanceComponent = ({ sessionId, canManage }: AttendanceComponentProps) => {
-  const [selectedStatus, setSelectedStatus] = useState<Record<string, string>>({});
+export const AttendanceComponent = ({
+  sessionId,
+  canManage,
+}: AttendanceComponentProps) => {
+  const [selectedStatus, setSelectedStatus] = useState<Record<string, string>>(
+    {},
+  );
   const queryClient = useQueryClient();
 
   const { data: attendanceData, isLoading } = useQuery({
-    queryKey: ['attendance', sessionId],
+    queryKey: ["attendance", sessionId],
     queryFn: () => attendanceService.getSessionAttendance(sessionId),
   });
 
   const attendance = attendanceData?.attendance || [];
 
   const bulkMarkMutation = useMutation({
-    mutationFn: (records: Array<{ studentId: string; status: 'Present' | 'Absent' | 'Late' | 'Excused' }>) =>
-      attendanceService.bulkMark(sessionId, records),
+    mutationFn: (
+      records: Array<{
+        studentId: string;
+        status: "Present" | "Absent" | "Excused";
+      }>,
+    ) => attendanceService.bulkMark(sessionId, records),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['attendance', sessionId] });
+      queryClient.invalidateQueries({ queryKey: ["attendance", sessionId] });
       setSelectedStatus({});
+      toast.success("Attendance saved");
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || "Failed to save attendance");
     },
   });
 
   const handleStatusChange = (studentId: string, status: string) => {
-    setSelectedStatus(prev => ({ ...prev, [studentId]: status }));
+    setSelectedStatus((prev) => ({ ...prev, [studentId]: status }));
   };
 
   const handleBulkSave = () => {
-    const records = Object.entries(selectedStatus).map(([studentId, status]) => ({
-      studentId,
-      status: status as 'Present' | 'Absent' | 'Late' | 'Excused',
-    }));
+    const records = Object.entries(selectedStatus).map(
+      ([studentId, status]) => ({
+        studentId,
+        status: status as "Present" | "Absent" | "Excused",
+      }),
+    );
     if (records.length > 0) {
       bulkMarkMutation.mutate(records);
     }
@@ -44,13 +63,11 @@ export const AttendanceComponent = ({ sessionId, canManage }: AttendanceComponen
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'Present':
+      case "Present":
         return <Check className="w-4 h-4 text-green-600" />;
-      case 'Absent':
+      case "Absent":
         return <X className="w-4 h-4 text-red-600" />;
-      case 'Late':
-        return <Clock className="w-4 h-4 text-orange-600" />;
-      case 'Excused':
+      case "Excused":
         return <AlertCircle className="w-4 h-4 text-blue-600" />;
       default:
         return null;
@@ -60,13 +77,11 @@ export const AttendanceComponent = ({ sessionId, canManage }: AttendanceComponen
   const getStatusBadge = (status: string) => {
     const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
     switch (status) {
-      case 'Present':
+      case "Present":
         return `${baseClasses} bg-green-100 text-green-700`;
-      case 'Absent':
+      case "Absent":
         return `${baseClasses} bg-red-100 text-red-700`;
-      case 'Late':
-        return `${baseClasses} bg-orange-100 text-orange-700`;
-      case 'Excused':
+      case "Excused":
         return `${baseClasses} bg-blue-100 text-blue-700`;
       default:
         return `${baseClasses} bg-gray-100 text-gray-700`;
@@ -86,7 +101,10 @@ export const AttendanceComponent = ({ sessionId, canManage }: AttendanceComponen
       {canManage && Object.keys(selectedStatus).length > 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between">
           <p className="text-sm text-blue-700">
-            <span className="font-semibold">{Object.keys(selectedStatus).length}</span> student(s) selected
+            <span className="font-semibold">
+              {Object.keys(selectedStatus).length}
+            </span>{" "}
+            student(s) selected
           </p>
           <button
             onClick={handleBulkSave}
@@ -96,7 +114,7 @@ export const AttendanceComponent = ({ sessionId, canManage }: AttendanceComponen
             {bulkMarkMutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              'Save Attendance'
+              "Save Attendance"
             )}
           </button>
         </div>
@@ -127,14 +145,18 @@ export const AttendanceComponent = ({ sessionId, canManage }: AttendanceComponen
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center">
                         <span className="text-white font-semibold text-sm">
-                          {record.student.firstName.charAt(0)}{record.student.lastName?.charAt(0) || ''}
+                          {record.student.firstName.charAt(0)}
+                          {record.student.lastName?.charAt(0) || ""}
                         </span>
                       </div>
                       <div>
                         <p className="font-bold text-gray-900 dark:text-white">
-                          {record.student.firstName} {record.student.lastName || ''}
+                          {record.student.firstName}{" "}
+                          {record.student.lastName || ""}
                         </p>
-                        <p className="text-sm text-gray-500">{record.student.email}</p>
+                        <p className="text-sm text-gray-500">
+                          {record.student.email}
+                        </p>
                       </div>
                     </div>
                   </td>
@@ -149,19 +171,23 @@ export const AttendanceComponent = ({ sessionId, canManage }: AttendanceComponen
                   {canManage && (
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        {['Present', 'Absent', 'Late', 'Excused'].map((status) => (
-                          <button
-                            key={status}
-                            onClick={() => handleStatusChange(record.student._id, status)}
-                            className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                              selectedStatus[record.student._id] === status
-                                ? 'bg-gray-800 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                          >
-                            {status}
-                          </button>
-                        ))}
+                        {(["Present", "Absent", "Excused"] as const).map(
+                          (status) => (
+                            <button
+                              key={status}
+                              onClick={() =>
+                                handleStatusChange(record.student._id, status)
+                              }
+                              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                                selectedStatus[record.student._id] === status
+                                  ? "bg-gray-800 text-white"
+                                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                              }`}
+                            >
+                              {status}
+                            </button>
+                          ),
+                        )}
                       </div>
                     </td>
                   )}
