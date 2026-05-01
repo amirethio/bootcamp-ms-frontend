@@ -52,7 +52,6 @@ export const sessionService = {
   },
 
   create: async (bootcampId: string, data: Partial<Session>) => {
-    console.log(data);
 
     const response = await apiClient.post<{ session: Session }>(
       `/bootcamps/${bootcampId}/sessions`,
@@ -68,7 +67,7 @@ export const sessionService = {
     sessionId: string,
     data: Partial<Session>,
   ) => {
-    const response = await apiClient.put<{ session: Session }>(
+    const response = await apiClient.patch<{ session: Session }>(
       `/bootcamps/${bootcampId}/sessions/${sessionId}`,
       data,
     );
@@ -117,9 +116,12 @@ export const sessionService = {
   },
 
   // Get session feedback (instructor only)
-  getSessionFeedback: async (bootcampId: string, sessionId: string): Promise<SessionFeedbackResponse> => {
+  getSessionFeedback: async (
+    bootcampId: string,
+    sessionId: string,
+  ): Promise<SessionFeedbackResponse> => {
     const response = await apiClient.get<SessionFeedbackResponse>(
-      `/instructor/bootcamps/${bootcampId}/sessions/${sessionId}/feedback`
+      `/instructor/bootcamps/${bootcampId}/sessions/${sessionId}/feedback`,
     );
     return response.data;
   },
