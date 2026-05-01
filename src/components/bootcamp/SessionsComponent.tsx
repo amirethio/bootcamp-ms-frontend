@@ -1,5 +1,10 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient, useQueries } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useQueries,
+} from "@tanstack/react-query";
 import { sessionService } from "@/api/services/session.service";
 import { userService } from "@/api/services/user.service";
 import { bootcampService } from "@/api/services/bootcamp.service";
@@ -76,25 +81,31 @@ export const SessionsComponent = ({
     enabled: !canManage && !!bootcampId,
   });
 
-  const completedSessionsData = sessions?.filter(s => s.status === 'Completed') || [];
-  
+  const completedSessionsData =
+    sessions?.filter((s) => s.status === "Completed") || [];
+
   const feedbackQueries = useQueries({
-    queries: completedSessionsData.map(session => ({
-      queryKey: ['session-feedback', bootcampId, session._id],
+    queries: completedSessionsData.map((session) => ({
+      queryKey: ["session-feedback", bootcampId, session._id],
       queryFn: () => sessionService.getSessionFeedback(bootcampId, session._id),
-      enabled: canManage
-    }))
+      enabled: canManage,
+    })),
   });
 
   const requestFeedbackMutation = useMutation({
-    mutationFn: (sessionId: string) => feedbackService.requestFeedback(bootcampId, sessionId),
+    mutationFn: (sessionId: string) =>
+      feedbackService.requestFeedback(bootcampId, sessionId),
     onSuccess: (_, sessionId) => {
-      queryClient.invalidateQueries({ queryKey: ['session-feedback', bootcampId, sessionId] });
+      queryClient.invalidateQueries({
+        queryKey: ["session-feedback", bootcampId, sessionId],
+      });
       toast.success("Feedback requested successfully");
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to request feedback");
-    }
+      toast.error(
+        error?.response?.data?.message || "Failed to request feedback",
+      );
+    },
   });
 
   const createMutation = useMutation({
@@ -315,15 +326,26 @@ export const SessionsComponent = ({
           )
         : null;
 
-    const completedIndex = completedSessionsData.findIndex(s => s._id === session._id);
-    const feedbackQuery = completedIndex >= 0 ? feedbackQueries[completedIndex] : null;
+    const completedIndex = completedSessionsData.findIndex(
+      (s) => s._id === session._id,
+    );
+    const feedbackQuery =
+      completedIndex >= 0 ? feedbackQueries[completedIndex] : null;
     const hasFeedback = (feedbackQuery?.data?.data?.feedbacks?.length || 0) > 0;
     const feedbackLoading = feedbackQuery?.isLoading;
 
-    const isStartingThis = startSessionMutation.isPending && startSessionMutation.variables === session._id;
-    const isGeneratingQRThis = generateQRMutation.isPending && generateQRMutation.variables === session._id;
-    const isEndingThis = endSessionMutation.isPending && endSessionMutation.variables === session._id;
-    const isRequestingFeedbackThis = requestFeedbackMutation.isPending && requestFeedbackMutation.variables === session._id;
+    const isStartingThis =
+      startSessionMutation.isPending &&
+      startSessionMutation.variables === session._id;
+    const isGeneratingQRThis =
+      generateQRMutation.isPending &&
+      generateQRMutation.variables === session._id;
+    const isEndingThis =
+      endSessionMutation.isPending &&
+      endSessionMutation.variables === session._id;
+    const isRequestingFeedbackThis =
+      requestFeedbackMutation.isPending &&
+      requestFeedbackMutation.variables === session._id;
 
     return (
       <div
@@ -427,7 +449,11 @@ export const SessionsComponent = ({
                   className="px-3 py-1.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isStartingThis}
                 >
-                  {isStartingThis ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                  {isStartingThis ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Play className="w-4 h-4" />
+                  )}
                   Start Session
                 </button>
               )}
@@ -438,7 +464,11 @@ export const SessionsComponent = ({
                     className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={isGeneratingQRThis}
                   >
-                    {isGeneratingQRThis ? <Loader2 className="w-4 h-4 animate-spin" /> : <QrCode className="w-4 h-4" />}
+                    {isGeneratingQRThis ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <QrCode className="w-4 h-4" />
+                    )}
                     QR Code
                   </button>
                   <button
@@ -446,7 +476,11 @@ export const SessionsComponent = ({
                     className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={isEndingThis}
                   >
-                    {isEndingThis ? <Loader2 className="w-4 h-4 animate-spin" /> : <Square className="w-4 h-4" />}
+                    {isEndingThis ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Square className="w-4 h-4" />
+                    )}
                     End Session
                   </button>
                 </>
@@ -454,7 +488,10 @@ export const SessionsComponent = ({
               {session.status === "Completed" && (
                 <>
                   {feedbackLoading ? (
-                    <button disabled className="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-50 rounded-lg transition-colors flex items-center gap-1">
+                    <button
+                      disabled
+                      className="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-50 rounded-lg transition-colors flex items-center gap-1"
+                    >
                       <Loader2 className="w-4 h-4 animate-spin" />
                       Loading...
                     </button>
@@ -468,11 +505,17 @@ export const SessionsComponent = ({
                     </button>
                   ) : (
                     <button
-                      onClick={() => requestFeedbackMutation.mutate(session._id)}
+                      onClick={() =>
+                        requestFeedbackMutation.mutate(session._id)
+                      }
                       disabled={isRequestingFeedbackThis}
                       className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {isRequestingFeedbackThis ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquare className="w-4 h-4" />}
+                      {isRequestingFeedbackThis ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <MessageSquare className="w-4 h-4" />
+                      )}
                       Request Feedback
                     </button>
                   )}
@@ -724,11 +767,28 @@ const SessionModal = ({
         user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.username.toLowerCase().includes(searchQuery.toLowerCase()),
     ) || [];
+ const teacherInitializedRef = useRef(false);
 
+ useEffect(() => {
+   if (teacherInitializedRef.current) return;
+   if (session && allUsers?.data) {
+     const teacherId =
+       typeof (session as any).teacher === "string"
+         ? (session as any).teacher
+         : (session as any).teacher?._id;
+     if (teacherId) {
+       const found = allUsers.data.find((u) => u._id === teacherId);
+       if (found) {
+         setSelectedTeacher(found);
+         teacherInitializedRef.current = true;
+       }
+     }
+   }
+ }, [session, allUsers]);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!selectedTeacher && !session) {
+    if (!selectedTeacher) {
       setError("Please select a teacher");
       return;
     }
@@ -772,7 +832,7 @@ const SessionModal = ({
       title: formData.title,
       description: formData.description,
       type: formData.type,
-      teacher: selectedTeacher?._id || (session as any)?.teacher,
+      teacher: selectedTeacher._id,
       division: divisionId,
       startTime: startTime.toISOString(),
       endTime: endTime.toISOString(),
@@ -908,91 +968,89 @@ const SessionModal = ({
             </div>
           )}
 
-          {!session && (
-            <div>
-              <label className="label">Teacher</label>
-              {selectedTeacher ? (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-                        <span className="text-white font-bold text-sm">
-                          {selectedTeacher.firstName.charAt(0)}
-                          {selectedTeacher.lastName?.charAt(0) || ""}
-                        </span>
-                      </div>
-                      <div>
-                        <p className="font-bold text-gray-900 dark:text-white">
-                          {selectedTeacher.firstName} {selectedTeacher.lastName}
-                        </p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {selectedTeacher.email}
-                        </p>
-                      </div>
+          <div>
+            <label className="label">Teacher</label>
+            {selectedTeacher ? (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                      <span className="text-white font-bold text-sm">
+                        {selectedTeacher.firstName.charAt(0)}
+                        {selectedTeacher.lastName?.charAt(0) || ""}
+                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedTeacher(null)}
-                      className="text-gray-400 hover:text-gray-600 dark:text-gray-400"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
+                    <div>
+                      <p className="font-bold text-gray-900 dark:text-white">
+                        {selectedTeacher.firstName} {selectedTeacher.lastName}
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {selectedTeacher.email}
+                      </p>
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTeacher(null)}
+                    className="text-gray-400 hover:text-gray-600 dark:text-gray-400"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
-              ) : (
-                <>
-                  <div className="relative mb-2">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="input pl-10"
-                      placeholder="Search by name, email, or username"
-                    />
-                  </div>
+              </div>
+            ) : (
+              <>
+                <div className="relative mb-2">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="input pl-10"
+                    placeholder="Search by name, email, or username"
+                  />
+                </div>
 
-                  <div className="border border-gray-200 rounded-lg max-h-60 overflow-y-auto">
-                    {isLoadingUsers ? (
-                      <div className="flex items-center justify-center py-8">
-                        <Loader2 className="w-6 h-6 animate-spin text-gray-700" />
-                      </div>
-                    ) : filteredUsers.length > 0 ? (
-                      <div className="divide-y divide-gray-200">
-                        {filteredUsers.map((user) => (
-                          <button
-                            key={user._id}
-                            type="button"
-                            onClick={() => handleSelectTeacher(user)}
-                            className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors text-left"
-                          >
-                            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
-                              <span className="text-white font-bold text-sm">
-                                {user.firstName.charAt(0)}
-                                {user.lastName?.charAt(0) || ""}
-                              </span>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="font-bold text-gray-900 truncate">
-                                {user.firstName} {user.lastName}
-                              </p>
-                              <p className="text-sm text-gray-500 truncate">
-                                {user.email}
-                              </p>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 text-gray-500">
-                        <p className="text-sm">No users found</p>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+                <div className="border border-gray-200 rounded-lg max-h-60 overflow-y-auto">
+                  {isLoadingUsers ? (
+                    <div className="flex items-center justify-center py-8">
+                      <Loader2 className="w-6 h-6 animate-spin text-gray-700" />
+                    </div>
+                  ) : filteredUsers.length > 0 ? (
+                    <div className="divide-y divide-gray-200">
+                      {filteredUsers.map((user) => (
+                        <button
+                          key={user._id}
+                          type="button"
+                          onClick={() => handleSelectTeacher(user)}
+                          className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors text-left"
+                        >
+                          <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span className="text-white font-bold text-sm">
+                              {user.firstName.charAt(0)}
+                              {user.lastName?.charAt(0) || ""}
+                            </span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-bold text-gray-900 truncate">
+                              {user.firstName} {user.lastName}
+                            </p>
+                            <p className="text-sm text-gray-500 truncate">
+                              {user.email}
+                            </p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      <p className="text-sm">No users found</p>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>

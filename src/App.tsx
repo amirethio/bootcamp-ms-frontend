@@ -22,6 +22,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import MainLayout from "./layouts/MainLayout";
 import { useQuery } from "@tanstack/react-query";
 import myBootcampsService from "./api/services/myBootcamps.service";
+import MySubmissions from "./pages/student/MySubmissions";
 
 function App() {
   const { isAuthenticated, user, viewMode } = useAuthStore();
@@ -45,20 +46,20 @@ function App() {
         toastOptions={{
           duration: 3000,
           style: {
-            background: '#1f2937',
-            color: '#fff',
-            fontWeight: '500',
+            background: "#1f2937",
+            color: "#fff",
+            fontWeight: "500",
           },
           success: {
             iconTheme: {
-              primary: '#10b981',
-              secondary: '#fff',
+              primary: "#10b981",
+              secondary: "#fff",
             },
           },
           error: {
             iconTheme: {
-              primary: '#ef4444',
-              secondary: '#fff',
+              primary: "#ef4444",
+              secondary: "#fff",
             },
           },
         }}
@@ -89,7 +90,11 @@ function App() {
             <Route element={<MainLayout />}>
               <Route path="/" element={<DashboardRouter />} />
               <Route path="/my-bootcamps" element={<MyBootcamps />} />
-              <Route path="/bootcamps/:id" element={<StudentBootcampDetail />} />
+              <Route path="/submissions" element={<MySubmissions />} />
+              <Route
+                path="/bootcamps/:id"
+                element={<StudentBootcampDetail />}
+              />
               <Route path="/qr-scanner" element={<QRScannerPage />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/profile" element={<Profile />} />
@@ -105,7 +110,7 @@ function App() {
 
 function DashboardRouter() {
   const { data: myBootcamps, isLoading } = useQuery({
-    queryKey: ['my-bootcamps'],
+    queryKey: ["my-bootcamps"],
     queryFn: myBootcampsService.getMyBootcamps,
   });
 
@@ -117,7 +122,9 @@ function DashboardRouter() {
     );
   }
 
-  const isInstructor = myBootcamps?.some(b => b.role === 'lead_instructor' || b.role === 'helper');
+  const isInstructor = myBootcamps?.some(
+    (b) => b.role === "lead_instructor" || b.role === "helper",
+  );
 
   return isInstructor ? <InstructorDashboard /> : <StudentDashboard />;
 }
