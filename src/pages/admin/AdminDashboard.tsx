@@ -138,7 +138,6 @@ const AdminDashboard = () => {
             details.
           </p>
         </div>
-        {console.log(bootcamps)}
         {bootcamps && bootcamps.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
