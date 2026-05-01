@@ -24,7 +24,7 @@ export const authService = {
 
   updateProfile: async (data: Partial<User>): Promise<User> => {
     const response = await apiClient.put('/auth/me', data);
-    return response.data;
+    return response.data.user;
   },
 
   changePassword: async (currentPassword: string, newPassword: string): Promise<void> => {

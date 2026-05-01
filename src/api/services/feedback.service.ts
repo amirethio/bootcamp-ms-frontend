@@ -92,4 +92,10 @@ export const feedbackService = {
     const response = await apiClient.get(`/student/bootcamps/${bootcampId}/feedback`);
     return response.data.feedback || response.data;
   },
+
+  requestFeedback: async (bootcampId: string, sessionId: string) => {
+    const response = await apiClient.post(`/instructor/bootcamps/${bootcampId}/sessions/${sessionId}/request-feedback`);
+    return response.data.count;
+  },
+
 };

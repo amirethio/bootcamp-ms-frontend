@@ -243,9 +243,9 @@ const MainLayout = () => {
                 </div>
               )}
               <NotificationBell />
-              <div className="w-8 h-8 bg-gray-900 dark:bg-gray-700 rounded-full flex items-center justify-center">
+              <Link to="/profile" className="w-8 h-8 bg-gray-900 dark:bg-gray-700 rounded-full flex items-center justify-center hover:ring-2 hover:ring-gray-300 transition-all cursor-pointer">
                 <UserIcon className="w-4 h-4 text-white" />
-              </div>
+              </Link>
             </div>
           </div>
         </header>

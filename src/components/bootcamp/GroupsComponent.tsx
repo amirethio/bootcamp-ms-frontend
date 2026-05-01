@@ -16,6 +16,8 @@ export const GroupsComponent = ({ bootcampId, canManage }: GroupsComponentProps)
   const [editingGroup, setEditingGroup] = useState<Group | null>(null);
   const [deletingGroup, setDeletingGroup] = useState<Group | null>(null);
   const [managingMembers, setManagingMembers] = useState<Group | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  // Remove any incomplete or typo state setter like setSho
   const queryClient = useQueryClient();
 
   const { data: groups, isLoading, error: groupsError } = useQuery({
