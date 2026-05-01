@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useQueries } from "@tanstack/react-query";
 import { sessionService } from "@/api/services/session.service";
 import { userService } from "@/api/services/user.service";
 import { bootcampService } from "@/api/services/bootcamp.service";
@@ -8,6 +8,7 @@ import {
   QRCodeData,
 } from "@/api/services/attendanceQR.service";
 import { attendanceService } from "@/api/services/attendance.service";
+import { feedbackService } from "@/api/services/feedback.service";
 import { QRAttendanceModal } from "./attendance/QRAttendanceModal";
 import { SessionFeedbackModal } from "./SessionFeedbackModal";
 import { SessionAttendanceModal } from "./SessionAttendanceModal";
@@ -73,6 +74,27 @@ export const SessionsComponent = ({
     queryKey: ["my-attendance", bootcampId],
     queryFn: () => attendanceService.getPersonalAttendance(bootcampId),
     enabled: !canManage && !!bootcampId,
+  });
+
+  const completedSessionsData = sessions?.filter(s => s.status === 'Completed') || [];
+  
+  const feedbackQueries = useQueries({
+    queries: completedSessionsData.map(session => ({
+      queryKey: ['session-feedback', bootcampId, session._id],
+      queryFn: () => sessionService.getSessionFeedback(bootcampId, session._id),
+      enabled: canManage
+    }))
+  });
+
+  const requestFeedbackMutation = useMutation({
+    mutationFn: (sessionId: string) => feedbackService.requestFeedback(bootcampId, sessionId),
+    onSuccess: (_, sessionId) => {
+      queryClient.invalidateQueries({ queryKey: ['session-feedback', bootcampId, sessionId] });
+      toast.success("Feedback requested successfully");
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || "Failed to request feedback");
+    }
   });
 
   const createMutation = useMutation({
@@ -293,6 +315,16 @@ export const SessionsComponent = ({
           )
         : null;
 
+    const completedIndex = completedSessionsData.findIndex(s => s._id === session._id);
+    const feedbackQuery = completedIndex >= 0 ? feedbackQueries[completedIndex] : null;
+    const hasFeedback = (feedbackQuery?.data?.data?.feedbacks?.length || 0) > 0;
+    const feedbackLoading = feedbackQuery?.isLoading;
+
+    const isStartingThis = startSessionMutation.isPending && startSessionMutation.variables === session._id;
+    const isGeneratingQRThis = generateQRMutation.isPending && generateQRMutation.variables === session._id;
+    const isEndingThis = endSessionMutation.isPending && endSessionMutation.variables === session._id;
+    const isRequestingFeedbackThis = requestFeedbackMutation.isPending && requestFeedbackMutation.variables === session._id;
+
     return (
       <div
         key={session._id}
@@ -392,10 +424,10 @@ export const SessionsComponent = ({
               {session.status === "Scheduled" && (
                 <button
                   onClick={() => handleStartSession(session)}
-                  className="px-3 py-1.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors flex items-center gap-1"
-                  disabled={startSessionMutation.isPending}
+                  className="px-3 py-1.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={isStartingThis}
                 >
-                  <Play className="w-4 h-4" />
+                  {isStartingThis ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
                   Start Session
                 </button>
               )}
@@ -403,31 +435,47 @@ export const SessionsComponent = ({
                 <>
                   <button
                     onClick={() => handleGenerateQR(session)}
-                    className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1"
-                    disabled={generateQRMutation.isPending}
+                    className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isGeneratingQRThis}
                   >
-                    <QrCode className="w-4 h-4" />
+                    {isGeneratingQRThis ? <Loader2 className="w-4 h-4 animate-spin" /> : <QrCode className="w-4 h-4" />}
                     QR Code
                   </button>
                   <button
                     onClick={() => handleEndSession(session)}
-                    className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors flex items-center gap-1"
-                    disabled={endSessionMutation.isPending}
+                    className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isEndingThis}
                   >
-                    <Square className="w-4 h-4" />
+                    {isEndingThis ? <Loader2 className="w-4 h-4 animate-spin" /> : <Square className="w-4 h-4" />}
                     End Session
                   </button>
                 </>
               )}
               {session.status === "Completed" && (
                 <>
-                  <button
-                    onClick={() => handleViewFeedback(session)}
-                    className="px-3 py-1.5 text-sm font-medium text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-lg transition-colors flex items-center gap-1"
-                  >
-                    <MessageSquare className="w-4 h-4" />
-                    View Feedback
-                  </button>
+                  {feedbackLoading ? (
+                    <button disabled className="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-50 rounded-lg transition-colors flex items-center gap-1">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Loading...
+                    </button>
+                  ) : hasFeedback ? (
+                    <button
+                      onClick={() => handleViewFeedback(session)}
+                      className="px-3 py-1.5 text-sm font-medium text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-lg transition-colors flex items-center gap-1"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      View Feedback
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => requestFeedbackMutation.mutate(session._id)}
+                      disabled={isRequestingFeedbackThis}
+                      className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isRequestingFeedbackThis ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquare className="w-4 h-4" />}
+                      Request Feedback
+                    </button>
+                  )}
                   <button
                     onClick={() => handleViewAttendance(session)}
                     className="px-3 py-1.5 text-sm font-medium text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition-colors flex items-center gap-1"

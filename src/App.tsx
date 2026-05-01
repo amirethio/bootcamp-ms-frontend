@@ -14,6 +14,7 @@ import DivisionManagement from "./pages/admin/DivisionManagement";
 import DivisionBootcamps from "./pages/admin/DivisionBootcamps";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
+import Profile from "./pages/Profile";
 import MyBootcamps from "./pages/MyBootcamps";
 import QRScannerPage from "./pages/student/QRScannerPage";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -82,6 +83,7 @@ function App() {
               />
               <Route path="/reports" element={<Reports />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/profile" element={<Profile />} />
             </Route>
           ) : (
             <Route element={<MainLayout />}>
@@ -90,6 +92,7 @@ function App() {
               <Route path="/bootcamps/:id" element={<StudentBootcampDetail />} />
               <Route path="/qr-scanner" element={<QRScannerPage />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/profile" element={<Profile />} />
             </Route>
           )}
         </Route>
