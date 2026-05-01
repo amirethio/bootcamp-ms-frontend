@@ -22,7 +22,9 @@ const DivisionManagement = () => {
   const [editingDivision, setEditingDivision] = useState<Division | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showDeactivateModal, setShowDeactivateModal] = useState(false);
-  const [selectedDivision, setSelectedDivision] = useState<Division | null>(null);
+  const [selectedDivision, setSelectedDivision] = useState<Division | null>(
+    null,
+  );
   const [showDeactivated, setShowDeactivated] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -33,13 +35,14 @@ const DivisionManagement = () => {
   });
 
   // Filter active and deactivated divisions
-  const activeDivisions = divisions?.filter(div => !div.isDeleted) || [];
-  const deactivatedDivisions = divisions?.filter(div => div.isDeleted) || [];
+  const activeDivisions = divisions?.filter((div) => !div.isDeleted) || [];
+  const deactivatedDivisions = divisions?.filter((div) => div.isDeleted) || [];
 
   // Calculate overall statistics
   const totalDivisions = activeDivisions.length;
   const totalBootcamps =
-    activeDivisions.reduce((acc, div) => acc + (div.bootcampCount || 0), 0) || 0;
+    activeDivisions.reduce((acc, div) => acc + (div.bootcampCount || 0), 0) ||
+    0;
   const activeDivisionsWithBootcamps =
     activeDivisions.filter((div) => (div.bootcampCount || 0) > 0).length || 0;
 
@@ -52,7 +55,8 @@ const DivisionManagement = () => {
       toast.success("Division created successfully");
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || "Failed to create division";
+      const message =
+        error?.response?.data?.message || "Failed to create division";
       toast.error(message);
     },
   });
@@ -67,7 +71,8 @@ const DivisionManagement = () => {
       toast.success("Division updated successfully");
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || "Failed to update division";
+      const message =
+        error?.response?.data?.message || "Failed to update division";
       toast.error(message);
     },
   });
@@ -114,8 +119,7 @@ const DivisionManagement = () => {
   };
 
   const handleViewBootcamps = (divisionId: string) => {
-    console.log('Navigating to division bootcamps:', divisionId);
-    console.log('Navigation path:', `/divisions/${divisionId}/bootcamps`);
+
     navigate(`/divisions/${divisionId}/bootcamps`);
   };
 
@@ -248,20 +252,19 @@ const DivisionManagement = () => {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                {showDeactivated ? 'Deactivated Divisions' : 'Active Divisions'}
+                {showDeactivated ? "Deactivated Divisions" : "Active Divisions"}
               </h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                 {showDeactivated
-                  ? `${deactivatedDivisions.length} deactivated division${deactivatedDivisions.length !== 1 ? 's' : ''}`
-                  : `${activeDivisions.length} active division${activeDivisions.length !== 1 ? 's' : ''}`
-                }
+                  ? `${deactivatedDivisions.length} deactivated division${deactivatedDivisions.length !== 1 ? "s" : ""}`
+                  : `${activeDivisions.length} active division${activeDivisions.length !== 1 ? "s" : ""}`}
               </p>
             </div>
             <button
               onClick={() => setShowDeactivated(!showDeactivated)}
               className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
             >
-              {showDeactivated ? 'Show Active' : 'Show Deactivated'}
+              {showDeactivated ? "Show Active" : "Show Deactivated"}
             </button>
           </div>
         </div>
@@ -277,7 +280,7 @@ const DivisionManagement = () => {
                   Bootcamps
                 </th>
                 <th className="w-1/5 px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  {showDeactivated ? 'Deactivated' : 'Created'}
+                  {showDeactivated ? "Deactivated" : "Created"}
                 </th>
                 <th className="w-1/5 px-6 py-3 text-right text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Actions
@@ -285,89 +288,115 @@ const DivisionManagement = () => {
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {(showDeactivated ? deactivatedDivisions : activeDivisions).map((division) => (
-                <tr
-                  key={division._id}
-                  className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <td className="px-6 py-4 align-middle">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        showDeactivated ? 'bg-red-100 dark:bg-red-900/20' : 'bg-gray-100 dark:bg-gray-700'
-                      }`}>
-                        <BookOpen className={`w-5 h-5 ${
-                          showDeactivated ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300'
-                        }`} />
+              {(showDeactivated ? deactivatedDivisions : activeDivisions).map(
+                (division) => (
+                  <tr
+                    key={division._id}
+                    onClick={() =>
+                      !showDeactivated && handleViewBootcamps(division._id)
+                    }
+                    className={`transition-colors ${
+                      !showDeactivated
+                        ? "cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
+                        : "hover:bg-gray-50 dark:hover:bg-gray-700"
+                    }`}
+                  >
+                    <td className="px-6 py-4 align-middle">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                            showDeactivated
+                              ? "bg-red-100 dark:bg-red-900/20"
+                              : "bg-gray-100 dark:bg-gray-700"
+                          }`}
+                        >
+                          <BookOpen
+                            className={`w-5 h-5 ${
+                              showDeactivated
+                                ? "text-red-600 dark:text-red-400"
+                                : "text-gray-700 dark:text-gray-300"
+                            }`}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <p
+                            className={`font-bold ${
+                              showDeactivated
+                                ? "text-gray-500 dark:text-gray-400 line-through"
+                                : "text-gray-900 dark:text-white"
+                            }`}
+                          >
+                            {division.name}
+                          </p>
+                          {!showDeactivated && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleViewBootcamps(division._id);
+                              }}
+                              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                              title="View bootcamps"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <p className={`font-bold ${
-                          showDeactivated ? 'text-gray-500 dark:text-gray-400 line-through' : 'text-gray-900 dark:text-white'
-                        }`}>
-                          {division.name}
-                        </p>
-                        {!showDeactivated && (
+                    </td>
+                    <td className="px-6 py-4 align-middle">
+                      <span className="inline-flex items-center ml-3 px-4 py-1 text-sm font-medium dark:bg-gray-700 text-gray-900 dark:text-white border dark:border-gray-600">
+                        {division.bootcampCount || 0}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 align-middle">
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        {new Date(
+                          showDeactivated
+                            ? division.deletedAt!
+                            : division.createdAt,
+                        ).toLocaleDateString()}
+                      </p>
+                    </td>
+                    <td className="px-6 py-4 align-middle">
+                      <div className="flex items-center justify-end gap-2">
+                        {!showDeactivated ? (
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleViewBootcamps(division._id);
+                              handleDelete(division);
                             }}
-                            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-                            title="View bootcamps"
+                            className="px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors flex items-center gap-2"
                           >
-                            <ChevronRight className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" />
+                            Deactivate
+                          </button>
+                        ) : (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              reactivateMutation.mutate(division._id);
+                            }}
+                            className="px-3 py-1.5 text-sm font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            disabled={reactivateMutation.isPending}
+                          >
+                            {reactivateMutation.isPending ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              "Reactivate"
+                            )}
                           </button>
                         )}
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 align-middle">
-                    <span className="inline-flex items-center ml-3 px-4 py-1 text-sm font-medium dark:bg-gray-700 text-gray-900 dark:text-white border dark:border-gray-600">
-                      {division.bootcampCount || 0}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 align-middle">
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(showDeactivated ? division.deletedAt! : division.createdAt).toLocaleDateString()}
-                    </p>
-                  </td>
-                  <td className="px-6 py-4 align-middle">
-                    <div className="flex items-center justify-end gap-2">
-                      {!showDeactivated ? (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDelete(division);
-                          }}
-                          className="px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors flex items-center gap-2"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                          Deactivate
-                        </button>
-                      ) : (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            reactivateMutation.mutate(division._id);
-                          }}
-                          className="px-3 py-1.5 text-sm font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
-                          disabled={reactivateMutation.isPending}
-                        >
-                          {reactivateMutation.isPending ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                          ) : (
-                            'Reactivate'
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                  </tr>
+                ),
+              )}
             </tbody>
           </table>
         </div>
 
-        {((showDeactivated && deactivatedDivisions.length === 0) || (!showDeactivated && activeDivisions.length === 0)) && (
+        {((showDeactivated && deactivatedDivisions.length === 0) ||
+          (!showDeactivated && activeDivisions.length === 0)) && (
           <div className="text-center py-16 px-6">
             <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
               <BookOpen className="w-8 h-8 text-gray-400 dark:text-gray-500" />
@@ -528,13 +557,23 @@ interface DeactivateDivisionModalProps {
   isLoading: boolean;
 }
 
-const DeactivateDivisionModal = ({ division, onClose, onConfirm, isLoading }: DeactivateDivisionModalProps) => {
+const DeactivateDivisionModal = ({
+  division,
+  onClose,
+  onConfirm,
+  isLoading,
+}: DeactivateDivisionModalProps) => {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full">
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Deactivate Division</h2>
-          <button onClick={onClose} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Deactivate Division
+          </h2>
+          <button
+            onClick={onClose}
+            className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -542,12 +581,15 @@ const DeactivateDivisionModal = ({ division, onClose, onConfirm, isLoading }: De
         <div className="p-6 space-y-4">
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
             <p className="text-sm text-red-800 dark:text-red-300">
-              <strong>Warning:</strong> This will deactivate "{division.name}". The division will be hidden from the system, but all data will be preserved.
+              <strong>Warning:</strong> This will deactivate "{division.name}".
+              The division will be hidden from the system, but all data will be
+              preserved.
             </p>
           </div>
 
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Are you sure you want to deactivate this division? You can reactivate it later if needed.
+            Are you sure you want to deactivate this division? You can
+            reactivate it later if needed.
           </p>
 
           <div className="flex gap-3 pt-4">
@@ -567,7 +609,7 @@ const DeactivateDivisionModal = ({ division, onClose, onConfirm, isLoading }: De
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin mx-auto" />
               ) : (
-                'Deactivate'
+                "Deactivate"
               )}
             </button>
           </div>

@@ -1,23 +1,23 @@
-import {
-  Calendar,
-  Users,
-  Clock,
-  Mail,
-  CheckCircle,
-} from 'lucide-react';
+import { Calendar, Users, Clock, Mail, CheckCircle } from "lucide-react";
 
 interface AdminBootcampOverviewProps {
   bootcamp: any;
 }
 
-export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) => {
+export const AdminBootcampOverview = ({
+  bootcamp,
+}: AdminBootcampOverviewProps) => {
   const students = bootcamp.students || [];
   const sessions = bootcamp.sessions || [];
   const leadInstructor = bootcamp.leadInstructor;
   const division = bootcamp.division_id;
 
-  const completedSessions = sessions.filter((s: any) => s.status === 'Completed').length;
-  const upcomingSessions = sessions.filter((s: any) => s.status === 'Scheduled').length;
+  const completedSessions = sessions.filter(
+    (s: any) => s.status === "Completed",
+  ).length;
+  const upcomingSessions = sessions.filter(
+    (s: any) => s.status === "Scheduled",
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -26,8 +26,12 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Students</p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{students.length}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Students
+              </p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                {students.length}
+              </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
               <Users className="w-6 h-6 text-gray-700 dark:text-gray-300" />
@@ -38,8 +42,12 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Sessions</p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{sessions.length}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Total Sessions
+              </p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                {sessions.length}
+              </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
               <Calendar className="w-6 h-6 text-gray-700 dark:text-gray-300" />
@@ -50,8 +58,12 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Completed</p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{completedSessions}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Completed Sessions
+              </p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                {completedSessions}
+              </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
               <CheckCircle className="w-6 h-6 text-gray-700 dark:text-gray-300" />
@@ -62,8 +74,12 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Upcoming</p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{upcomingSessions}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Upcoming Sessions
+              </p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                {upcomingSessions}
+              </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
               <Clock className="w-6 h-6 text-gray-700 dark:text-gray-300" />
@@ -75,16 +91,24 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
       {/* Bootcamp Information */}
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Bootcamp Information</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Bootcamp Information
+          </h2>
         </div>
         <div className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Division</p>
-              <p className="font-medium text-gray-900 dark:text-white">{division?.name || 'N/A'}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                Division
+              </p>
+              <p className="font-medium text-gray-900 dark:text-white">
+                {division?.name || "N/A"}
+              </p>
             </div>
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Status</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                Status
+              </p>
               {bootcamp.isActive ? (
                 <span className="badge-active">ACTIVE</span>
               ) : (
@@ -92,21 +116,33 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
               )}
             </div>
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Start Date</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                Start Date
+              </p>
               <p className="font-medium text-gray-900 dark:text-white">
-                {bootcamp.startDate ? new Date(bootcamp.startDate).toLocaleDateString() : 'N/A'}
+                {bootcamp.startDate
+                  ? new Date(bootcamp.startDate).toLocaleDateString()
+                  : "N/A"}
               </p>
             </div>
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">End Date</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                End Date
+              </p>
               <p className="font-medium text-gray-900 dark:text-white">
-                {bootcamp.endDate ? new Date(bootcamp.endDate).toLocaleDateString() : 'N/A'}
+                {bootcamp.endDate
+                  ? new Date(bootcamp.endDate).toLocaleDateString()
+                  : "N/A"}
               </p>
             </div>
           </div>
           <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Description</p>
-            <p className="text-gray-900 dark:text-white">{bootcamp.description || 'No description provided'}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+              Description
+            </p>
+            <p className="text-gray-900 dark:text-white">
+              {bootcamp.description || "No description provided"}
+            </p>
           </div>
         </div>
       </div>
@@ -114,7 +150,9 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
       {/* Lead Instructor */}
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Lead Instructor</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Lead Instructor
+          </h2>
         </div>
         <div className="p-6">
           {leadInstructor ? (
@@ -138,7 +176,9 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
           ) : (
             <div className="text-center py-6 text-gray-500 dark:text-gray-400">
               <p>No lead instructor assigned</p>
-              <p className="text-sm mt-2">Use the bootcamp list to assign a lead instructor</p>
+              <p className="text-sm mt-2">
+                Use the bootcamp list to assign a lead instructor
+              </p>
             </div>
           )}
         </div>
@@ -147,7 +187,9 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
       {/* Enrolled Students */}
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Enrolled Students ({students.length})</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Enrolled Students ({students.length})
+          </h2>
         </div>
         {students.length > 0 ? (
           <div className="overflow-x-auto">
@@ -164,7 +206,10 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                 {students.map((student: any) => (
-                  <tr key={student._id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <tr
+                    key={student._id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700"
+                  >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
@@ -179,7 +224,9 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <p className="text-gray-700 dark:text-gray-300">{student.email}</p>
+                      <p className="text-gray-700 dark:text-gray-300">
+                        {student.email}
+                      </p>
                     </td>
                   </tr>
                 ))}
@@ -197,7 +244,9 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
       {/* Sessions */}
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Sessions ({sessions.length})</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Sessions ({sessions.length})
+          </h2>
         </div>
         {sessions.length > 0 ? (
           <div className="overflow-x-auto">
@@ -220,34 +269,43 @@ export const AdminBootcampOverview = ({ bootcamp }: AdminBootcampOverviewProps) 
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                 {sessions.map((session: any) => (
-                  <tr key={session._id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <tr
+                    key={session._id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700"
+                  >
                     <td className="px-6 py-4">
-                      <p className="font-medium text-gray-900 dark:text-white">{session.title}</p>
-                    </td>
-                    <td className="px-6 py-4">
-                      <p className="text-gray-700 dark:text-gray-300">
-                        {session.startTime ? new Date(session.startTime).toLocaleString() : 'N/A'}
+                      <p className="font-medium text-gray-900 dark:text-white">
+                        {session.title}
                       </p>
                     </td>
                     <td className="px-6 py-4">
                       <p className="text-gray-700 dark:text-gray-300">
-                        {session.endTime ? new Date(session.endTime).toLocaleString() : 'N/A'}
+                        {session.startTime
+                          ? new Date(session.startTime).toLocaleString()
+                          : "N/A"}
                       </p>
                     </td>
                     <td className="px-6 py-4">
-                      {session.status === 'Completed' ? (
+                      <p className="text-gray-700 dark:text-gray-300">
+                        {session.endTime
+                          ? new Date(session.endTime).toLocaleString()
+                          : "N/A"}
+                      </p>
+                    </td>
+                    <td className="px-6 py-4">
+                      {session.status === "Completed" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-800 dark:bg-gray-700 text-white border border-gray-900 dark:border-gray-600">
                           <CheckCircle className="w-3 h-3" />
                           Completed
                         </span>
-                      ) : session.status === 'Scheduled' ? (
+                      ) : session.status === "Scheduled" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600">
                           <Clock className="w-3 h-3" />
                           Scheduled
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-600">
-                          {session.status || 'Unknown'}
+                          {session.status || "Unknown"}
                         </span>
                       )}
                     </td>

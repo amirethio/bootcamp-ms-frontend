@@ -11,7 +11,6 @@ const DivisionBootcamps = () => {
   const queryClient = useQueryClient();
   const [showEditModal, setShowEditModal] = useState(false);
 
-  console.log("DivisionBootcamps mounted with ID:", id);
 
   const {
     data: division,
@@ -33,7 +32,12 @@ const DivisionBootcamps = () => {
     queryFn: bootcampService.getAll,
     retry: 1,
   });
-
+  const { data: stats } = useQuery({
+    queryKey: ["division-stats", id],
+    queryFn: () => divisionService.getStatistics(id!),
+    enabled: !!id,
+    retry: 1,
+  });
   const updateMutation = useMutation({
     mutationFn: (data: any) => divisionService.update(id!, data),
     onSuccess: () => {

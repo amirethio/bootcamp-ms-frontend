@@ -46,7 +46,6 @@ const AdminDashboard = () => {
           Manage bootcamps, users, and track progress across CSEC ASTU.
         </p>
       </div>
-
       {/* System Overview Stats */}
       {overview && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -139,7 +138,6 @@ const AdminDashboard = () => {
             details.
           </p>
         </div>
-
         {bootcamps && bootcamps.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -191,36 +189,38 @@ const AdminDashboard = () => {
                     <td className="px-6 py-4">
                       {bootcamp.division_id ? (
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600">
-                          {typeof bootcamp.division_id === 'object'
+                          {typeof bootcamp.division_id === "object"
                             ? bootcamp.division_id.name
                             : bootcamp.division_id}
                         </span>
                       ) : (
-                        <span className="text-sm text-gray-400 dark:text-gray-500">No division</span>
+                        <span className="text-sm text-gray-400 dark:text-gray-500">
+                          No division
+                        </span>
                       )}
                     </td>
-                      <td className="px-6 py-4">
-                        {bootcamp.isActive ? (
-                          <span className="badge-active">ACTIVE</span>
-                        ) : (
-                          <span className="badge-inactive">INACTIVE</span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4">
-                        <p className="font-semibold text-gray-900 dark:text-white">
-                          {bootcamp.students?.length || 0}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4">
-                        <p className="font-semibold text-gray-900 dark:text-white">
-                          {bootcamp.sessions?.length || 0}
-                        </p>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    <td className="px-6 py-4">
+                      {bootcamp.isActive ? (
+                        <span className="badge-active">ACTIVE</span>
+                      ) : (
+                        <span className="badge-inactive">INACTIVE</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="font-semibold text-gray-900 dark:text-white">
+                        {bootcamp.enrollmentCount || 0}
+                      </p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="font-semibold text-gray-900 dark:text-white">
+                        {bootcamp.sessionCount || 0}
+                      </p>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <div className="text-center py-12 px-6">
             <BookOpen className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-3" />

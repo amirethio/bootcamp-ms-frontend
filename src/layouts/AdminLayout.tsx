@@ -46,7 +46,7 @@ const AdminLayout = () => {
     { name: 'Divisions', href: '/divisions', icon: Building2 },
     { name: 'Bootcamps', href: '/bootcamps', icon: BookOpen },
     { name: 'Users', href: '/users', icon: Users },
-    { name: 'Reports', href: '/reports', icon: FileText },
+    // { name: 'Reports', href: '/reports', icon: FileText },
   ];
 
   const isActive = (path: string) => location.pathname === path;

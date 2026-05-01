@@ -13,14 +13,9 @@ export interface Division {
 }
 
 export interface DivisionStatistics {
-  _id: string;
-  name: string;
-  description?: string;
-  totalBootcamps: number;
-  activeBootcamps: number;
-  totalStudents: number;
-  totalInstructors: number;
-  completionRate: number;
+  bootcampCount: number;
+  leadInstructorCount: number;
+  studentCount: number;
 }
 
 export interface CreateDivisionDto {
