@@ -17,7 +17,7 @@ import {
   UserCircle,
   ChevronLeft,
   ChevronRight,
-  FileText,
+  // FileText,
   Settings as SettingsIcon
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';

@@ -10,8 +10,10 @@ interface ManualAttendanceAddProps {
   bootcampId: string;
 }
 
+
 export const ManualAttendanceAdd = ({ sessionId, bootcampId }: ManualAttendanceAddProps) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [pendingStudentId, setPendingStudentId] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   // Fetch enrolled students
@@ -24,6 +26,12 @@ export const ManualAttendanceAdd = ({ sessionId, bootcampId }: ManualAttendanceA
   const markMutation = useMutation({
     mutationFn: ({ studentId, status }: { studentId: string; status: 'Present' | 'Late' }) =>
       attendanceService.markIndividual(sessionId, studentId, status, 'Manually added by instructor'),
+    onMutate: (variables) => {
+      setPendingStudentId(variables.studentId);
+    },
+    onSettled: () => {
+      setPendingStudentId(null);
+    },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['live-attendance', sessionId] });
       queryClient.invalidateQueries({ queryKey: ['session-attendance', sessionId] });
@@ -98,7 +106,7 @@ export const ManualAttendanceAdd = ({ sessionId, bootcampId }: ManualAttendanceA
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleQuickMark(enrollment.student._id, 'Present')}
-                      disabled={markMutation.isPending}
+                      disabled={pendingStudentId === enrollment.student._id}
                       className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg flex items-center gap-1 transition-colors disabled:opacity-50"
                     >
                       <CheckCircle className="w-3.5 h-3.5" />
@@ -106,7 +114,7 @@ export const ManualAttendanceAdd = ({ sessionId, bootcampId }: ManualAttendanceA
                     </button>
                     <button
                       onClick={() => handleQuickMark(enrollment.student._id, 'Late')}
-                      disabled={markMutation.isPending}
+                      disabled={pendingStudentId === enrollment.student._id}
                       className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-medium rounded-lg flex items-center gap-1 transition-colors disabled:opacity-50"
                     >
                       <Clock className="w-3.5 h-3.5" />

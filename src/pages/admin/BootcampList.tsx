@@ -5,7 +5,7 @@ import { bootcampService } from "@/api/services/bootcamp.service";
 import divisionService from "@/api/services/division.service";
 import { userService } from "@/api/services/user.service";
 import { Bootcamp } from "@/types";
-import { Plus, Loader2, X, TrendingUp, Filter, Search } from "lucide-react";
+import { Plus, Loader2, X, TrendingUp, Search } from "lucide-react";
 
 const BootcampList = () => {
   const [showModal, setShowModal] = useState(false);

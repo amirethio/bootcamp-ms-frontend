@@ -462,6 +462,7 @@ const TaskDetailModal = ({ task, bootcampId, canManage, onClose }: TaskDetailMod
     enabled: canManage,
   });
 
+
   const { data: mySubmissions } = useQuery({
     queryKey: ['my-submissions'],
     queryFn: () => submissionService.getPersonalSubmissions(),

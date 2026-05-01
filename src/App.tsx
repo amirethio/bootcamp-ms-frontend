@@ -12,7 +12,7 @@ import StudentBootcampDetail from "./pages/student/StudentBootcampDetail";
 import UserManagement from "./pages/admin/UserManagement";
 import DivisionManagement from "./pages/admin/DivisionManagement";
 import DivisionBootcamps from "./pages/admin/DivisionBootcamps";
-import Reports from "./pages/Reports";
+// import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
 import MyBootcamps from "./pages/MyBootcamps";

@@ -54,19 +54,19 @@ const AdminBootcampDetail = () => {
       navigate("/bootcamps");
     },
   });
-  const reactivateMutation = useMutation({
-    mutationFn: (id: string) => bootcampService.reactivate(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["bootcamps"] });
-    },
-    onError: (err: any) => {
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Failed to reactivate bootcamp";
-      alert(msg);
-    },
-  });
+  // const reactivateMutation = useMutation({
+  //   mutationFn: (id: string) => bootcampService.reactivate(id),
+  //   onSuccess: () => {
+  //     queryClient.invalidateQueries({ queryKey: ["bootcamps"] });
+  //   },
+  //   onError: (err: any) => {
+  //     const msg =
+  //       err?.response?.data?.message ||
+  //       err?.message ||
+  //       "Failed to reactivate bootcamp";
+  //     alert(msg);
+  //   },
+  // });
   
   if (isLoading) {
     return (
